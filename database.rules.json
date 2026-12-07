@@ -1,0 +1,35 @@
+{
+  "rules": {
+    ".read": false,
+    ".write": false,
+    "rooms": {
+      "$code": {
+        ".read": "auth != null && data.child('members').child(auth.uid).exists()",
+        ".write": "auth != null && !data.exists() && newData.exists() && $code.matches(/^[A-F0-9]{16}$/) && newData.child('host').val() === auth.uid && newData.child('members').child(auth.uid).exists() && newData.child('state/status').val() === 'lobby'",
+        ".validate": "newData.hasChildren(['host','members','state'])",
+        "host": {
+          ".validate": "newData.isString() && (!data.exists() || newData.val() === data.val())"
+        },
+        "members": {
+          "$uid": {
+            ".write": "auth != null && auth.uid === $uid && !data.exists() && newData.exists() && root.child('rooms').child($code).child('state/status').val() === 'lobby'",
+            ".validate": "newData.hasChildren(['name','joined'])",
+            "name": {
+              ".validate": "newData.isString() && newData.val().length > 0 && newData.val().length <= 24"
+            },
+            "joined": {
+              ".validate": "newData.isNumber()"
+            },
+            "$other": {
+              ".validate": false
+            }
+          }
+        },
+        "state": {
+          ".write": "auth != null && newData.exists() && data.exists() && ((data.child('status').val() === 'lobby' && root.child('rooms').child($code).child('host').val() === auth.uid && newData.child('status').val() === 'playing') || (data.child('status').val() === 'playing' && data.child('turn').val() === auth.uid && newData.child('status').val() === 'playing')) && newData.child('version').val() === data.child('version').val() + 1",
+          ".validate": "newData.hasChildren(['status','version']) && newData.child('version').isNumber() && (newData.child('status').val() === 'lobby' || (newData.child('status').val() === 'playing' && newData.hasChildren(['turn','phase','prices','players','order']) && newData.child('players').child(newData.child('turn').val()).exists() && (newData.child('phase').val() === 'roll' || newData.child('phase').val() === 'trade')))"
+        }
+      }
+    }
+  }
+}
