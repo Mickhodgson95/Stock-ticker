@@ -30,7 +30,9 @@
 
 .trade-layout .tabs button {
   padding: 5px 0;
-  text-align: left;
+  display: flex;
+  align-items: center;
+  justify-content: center;
   letter-spacing: -.15px;
 }
 
