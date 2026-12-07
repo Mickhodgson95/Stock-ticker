@@ -1,0 +1,68 @@
+.holdings,
+.trade-layout {
+  --label-width: 58px;
+  --label-font: 13px;
+  --stock-gap: 4px;
+  display: grid;
+  gap: var(--stock-gap);
+}
+
+.holdings {
+  grid-template-columns: var(--label-width) repeat(6, minmax(0, 1fr));
+  align-items: center;
+}
+
+.trade-layout {
+  grid-template-columns: var(--label-width) minmax(0, 1fr);
+  align-items: start;
+}
+
+.holdings label,
+.trade-layout .tabs button {
+  font-size: var(--label-font);
+}
+
+.trade-layout .tabs {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.trade-layout .tabs button {
+  padding: 5px 0;
+  text-align: left;
+  letter-spacing: -.15px;
+}
+
+.trade-layout .stocks {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: var(--stock-gap);
+  margin-bottom: 5px;
+}
+
+.trade-layout .step {
+  grid-template-columns: 28px minmax(0, 1fr) 28px 42px;
+}
+
+.trade-layout .step.buy-step {
+  grid-template-columns: 28px minmax(0, 1fr) 28px 38px 42px;
+}
+
+.trade-layout .step input,
+.trade-layout .readout {
+  min-width: 0;
+  padding: 6px 4px;
+}
+
+.trade-layout .step button {
+  font-size: clamp(10px, 2.5vw, 15px);
+}
+
+@media (max-width: 380px) {
+  .holdings,
+  .trade-layout {
+    --label-width: 48px;
+    --label-font: 11px;
+  }
+}
