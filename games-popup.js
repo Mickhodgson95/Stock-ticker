@@ -2,7 +2,7 @@ import {auth, db} from './firebase.js';
 import {ref,get} from 'https://www.gstatic.com/firebasejs/13.4.0/firebase-database.js';
 import {loadGames, saveGameTitle} from './saved-games.js';
 let dialog,generation=0;
-function init(){if(dialog)return;dialog=document.createElement('dialog');dialog.id='games-popup';dialog.innerHTML='<h2>My Games</h2><div class="games-list"></div><button type="button" class="games-close">Close</button>';document.body.append(dialog);dialog.querySelector('.games-close').onclick=()=>dialog.close();dialog.addEventListener('click',e=>{if(e.target===dialog){const r=dialog.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)dialog.close()}});dialog.addEventListener('close',()=>generation++);}
+function init(){if(dialog)return;dialog=document.createElement('dialog');dialog.id='games-popup';dialog.innerHTML='<h2>My Games</h2><div class="games-list"></div>';document.body.append(dialog);dialog.addEventListener('click',e=>{if(e.target===dialog){const r=dialog.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)dialog.close()}});dialog.addEventListener('close',()=>generation++);}
 export async function openGames(){init();if(!dialog.open)dialog.showModal();const token=++generation,listEl=dialog.querySelector('.games-list');listEl.textContent='Loading games…';try{await auth.authStateReady();if(!auth.currentUser){
   listEl.textContent='Sign in to see your online games.';
   const signIn=document.createElement('button');
