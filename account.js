@@ -27,6 +27,10 @@ function readPending() {
 
 async function sendLink(email, flow, user, newEmail) {
   const url = returnURL();
+  if (flow === 'switch') {
+    url.searchParams.set('multi', 'games');
+    url.searchParams.delete('code');
+  }
   url.searchParams.set('accountAction', flow);
   if (user) url.searchParams.set('accountUid', user.uid);
   localStorage.setItem(pendingKey, JSON.stringify({email, flow, uid: user?.uid, newEmail}));
@@ -50,7 +54,12 @@ async function finishLink(email, pending) {
       await verifyBeforeUpdateEmail(user, pending.newEmail, {url: returnURL().href});
     }
   } else {
-    if (user?.isAnonymous && hasLocalGames(user.uid)) {
+    if (action === 'switch') {
+      if (!user?.isAnonymous || user.uid !== expectedUid ||
+          pending?.email.toLowerCase() !== email.toLowerCase()) {
+        throw Error('Request a new link in the same Stock Ticker app where you chose to switch accounts.');
+      }
+    } else if (user?.isAnonymous && hasLocalGames(user.uid)) {
       throw Error('This device has existing games. Open Stock Ticker here to link those games before signing in.');
     }
     await signInWithEmailLink(auth, email, location.href);
@@ -181,9 +190,21 @@ function showSignIn(user) {
     note.textContent = 'Check your email for a sign-in link.';
   });
   button('Paste email link', showPasteLink);
-  if (upgrade && !hasLocalGames(user.uid)) {
-    button('Sign in to an existing account', () => showSignIn(null));
+  if (upgrade) {
+    button('Sign in to an existing account', () => showAccountSwitch(user));
   }
+  exitLink();
+}
+
+function showAccountSwitch(user) {
+  panel('Sign in to an existing account', true);
+  paragraph('Use the email for the account you already created. Signing in replaces this device’s guest session. Games tied to that guest session won’t move to your account and you may lose access to them.');
+  field('Account email', 'email', 'Send sign-in link', async email => {
+    await sendLink(email, 'switch', user);
+    note.textContent = 'Check your email and open the link in this app.';
+  });
+  button('Paste email link', showPasteLink);
+  button('Keep my guest games', () => showSignIn(user));
   exitLink();
 }
 
