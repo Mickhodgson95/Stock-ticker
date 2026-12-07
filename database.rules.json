@@ -43,6 +43,46 @@
           }
         }
       }
+    },
+    "profiles": {
+      "$uid": {
+        ".read": "auth != null && auth.uid === $uid",
+        ".write": "auth != null && auth.token.email_verified === true && auth.uid === $uid && newData.exists()",
+        ".validate": "newData.hasChildren(['username','key']) && newData.parent().parent().child('usernames').child(newData.child('key').val()).val() === $uid && (!data.exists() || data.child('key').val() === newData.child('key').val() || !newData.parent().parent().child('usernames').child(data.child('key').val()).exists())",
+        "username": {
+          ".validate": "newData.isString() && newData.val().length <= 24 && newData.val().matches(/^[A-Za-z0-9]+( [A-Za-z0-9]+)*$/)"
+        },
+        "key": {
+          ".validate": "newData.isString() && newData.val() === newData.parent().child('username').val().toLowerCase()"
+        },
+        "$other": {
+          ".validate": false
+        }
+      }
+    },
+    "usernames": {
+      "$key": {
+        ".read": "auth != null && auth.token.email_verified === true",
+        ".write": "auth != null && auth.token.email_verified === true && $key.length <= 24 && $key.matches(/^[a-z0-9]+( [a-z0-9]+)*$/) && ((newData.val() === auth.uid && (!data.exists() || data.val() === auth.uid) && newData.parent().parent().child('profiles').child(auth.uid).child('key').val() === $key) || (!newData.exists() && data.val() === auth.uid && newData.parent().parent().child('profiles').child(auth.uid).child('key').val() !== $key))"
+      }
+    },
+    "accountGames": {
+      "$uid": {
+        ".read": "auth != null && auth.token.email_verified === true && auth.uid === $uid",
+        "$code": {
+          ".write": "auth != null && auth.token.email_verified === true && auth.uid === $uid && $code.matches(/^[A-F0-9]{16}$/) && root.child('rooms').child($code).child('members').child($uid).exists() && newData.exists()",
+          ".validate": "newData.hasChild('saved')",
+          "saved": {
+            ".validate": "newData.val() === true"
+          },
+          "title": {
+            ".validate": "newData.isString() && newData.val().length <= 80"
+          },
+          "$other": {
+            ".validate": false
+          }
+        }
+      }
     }
   }
 }
