@@ -47,7 +47,7 @@
   grid-template-columns: 28px minmax(0, 1fr) 28px 42px;
 }
 
-.trade-layout .step.buy-step {
+.trade-layout .step.action-step {
   grid-template-columns: 28px minmax(0, 1fr) 28px 38px 42px;
 }
 
@@ -137,12 +137,12 @@
 }
 
 @media (max-width: 380px) {
-  .trade-layout .buy-step .quantity-field {
+  .trade-layout .action-step .quantity-field {
     grid-template-columns: minmax(min-content, auto) minmax(0, 1fr);
     grid-template-areas: "value label";
   }
 
-  .buy-step .quantity-field label,
+  .action-step .quantity-field label,
   .divresult .quantity-field .trade-field-label {
     font-size: 10px;
     line-height: 1;
