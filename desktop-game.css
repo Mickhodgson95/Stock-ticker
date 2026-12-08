@@ -125,7 +125,7 @@
   .chat-message b {
     display: block;
     margin-bottom: 3px;
-    color: #ffcf42;
+    color: var(--chat-name-color, #ffcf42);
     font-size: 12px;
   }
 

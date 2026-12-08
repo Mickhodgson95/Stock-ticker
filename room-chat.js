@@ -14,6 +14,26 @@ let stopListening;
 let activeRoom;
 let desktopLayout;
 
+const playerColors = [
+  '#7dbaff', '#80d5a3', '#f4a0c7', '#bca7ff', '#7fd9e6',
+  '#ffae85', '#ff9797', '#a5d581', '#f29df0', '#9eaff8'
+];
+
+function colorOrder(uid) {
+  let hash = 0;
+  for (const character of uid) hash = Math.imul(hash, 31) + character.charCodeAt(0) | 0;
+  return hash >>> 0;
+}
+
+function colorsByPlayer(playerIds, ownId) {
+  const ordered = playerIds.filter(id => id !== ownId)
+    .sort((a, b) => colorOrder(a) - colorOrder(b) || a.localeCompare(b));
+  return new Map(ordered.map((id, i) => [
+    id, playerColors[i] ?? `hsl(${i * 137.508 % 360} 64% 73%)`
+  ]));
+}
+
+
 function report(text) {
   status.textContent = text;
   status.hidden = !text;
@@ -34,16 +54,21 @@ function closeChat() {
   send.disabled = true;
 }
 
-function showMessages(snapshot, uid) {
+function showMessages(snapshot, session) {
   const nearBottom = messages.scrollHeight - messages.scrollTop - messages.clientHeight < 30;
   const entries = document.createDocumentFragment();
   snapshot.forEach(child => {
     const message = child.val();
     const row = document.createElement('p');
     row.className = 'chat-message';
-    row.classList.toggle('own-message', message.uid === uid);
+    const ownMessage = message.uid === session.uid;
+    row.classList.toggle('own-message', ownMessage);
     const author = document.createElement('b');
     author.textContent = message.name;
+    if (!ownMessage) {
+      const color = session.colors.get(message.uid) ?? playerColors[colorOrder(message.uid) % playerColors.length];
+      author.style.setProperty('--chat-name-color', color);
+    }
     const text = document.createElement('span');
     text.textContent = message.text;
     row.append(author, text);
@@ -53,14 +78,14 @@ function showMessages(snapshot, uid) {
   if (nearBottom) messages.scrollTop = messages.scrollHeight;
 }
 
-export function toggleRoomChat(code, uid, name, desktop) {
+export function toggleRoomChat(code, uid, name, desktop, playerIds = []) {
   if (!panel.hidden) {
     closeChat();
     return;
   }
 
   const room = ref(db, 'roomChat/' + code);
-  const session = {room, uid, name};
+  const session = {room, uid, name, colors: colorsByPlayer(playerIds, uid)};
   activeRoom = session;
   panel.hidden = false;
   toggle.setAttribute('aria-expanded', 'true');
@@ -69,7 +94,7 @@ export function toggleRoomChat(code, uid, name, desktop) {
   send.disabled = true;
   stopListening = onValue(query(room, orderByKey(), limitToLast(100)), snapshot => {
     if (activeRoom !== session) return;
-    showMessages(snapshot, uid);
+    showMessages(snapshot, session);
     if (status.textContent === 'Loading messages…') report('');
     if (!session.sending) send.disabled = false;
   }, () => {

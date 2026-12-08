@@ -39,7 +39,7 @@ chatToggle?.addEventListener('click', async () => {
   try {
     const chat = await chatModule;
     chatToggle.textContent = 'Chat';
-    if (desktopChat.matches) chat.toggleRoomChat(code, uid, room.members[uid].name, desktopChat);
+    if (desktopChat.matches) chat.toggleRoomChat(code, uid, room.members[uid].name, desktopChat, room.state.order);
   } catch {
     chatModule = undefined;
     chatToggle.textContent = 'Retry chat';
