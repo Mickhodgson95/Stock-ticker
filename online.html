@@ -131,9 +131,9 @@ main .account-button, #multi-dialog .account-button{width:36px;height:36px;paddi
 }
 .last-buy-dot {
   flex: none;
-  width: clamp(5px, 1vw, 8px);
+  width: calc(clamp(5px, 1vw, 8px) - 2px);
   aspect-ratio: 1;
-  border: 1px solid #fff;
+  margin: 1px;
   border-radius: 50%;
   background: #111;
 }
