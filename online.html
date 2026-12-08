@@ -6,7 +6,11 @@ main .account-button, #multi-dialog .account-button{width:36px;height:36px;paddi
 #multi-dialog .account-button{position:absolute;top:10px;right:12px;margin:0}
 #account-dialog p{font-size:13px;overflow-wrap:anywhere}
 #account-dialog a{color:inherit}
+.die-phone { display: none; }
+
 @media (hover: none) and (pointer: coarse) {
+  .die-phone { display: inline; }
+  .die-desktop { display: none; }
   .player-card {
     display: flex;
     justify-content: center;
@@ -137,7 +141,7 @@ main .account-button, #multi-dialog .account-button{width:36px;height:36px;paddi
   border-radius: 50%;
   background: #111;
 }
-</style><link rel="stylesheet" href="./trade-layout.css"><link rel="stylesheet" href="./desktop-game.css"><link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icon.svg"><meta name="apple-mobile-web-app-capable" content="yes"></head><body><main><div class="desktop-game-tools"><button id="chat-toggle" type="button" aria-expanded="false" aria-controls="room-chat" hidden>Chat</button></div><div class="game-layout"><div class="game-content"><div class="game-info"><div id="multi-bar" hidden><div id="multi-players"></div><div id="multi-status" aria-live="polite"></div></div><header><div><label>Net worth</label><strong id="worth"></strong></div><div><label for="cash">Cash ($)</label><input id="cash" readonly aria-readonly="true"></div></header><div id="holdings" class="holdings"></div><hr><div class="trade-layout"><nav class="tabs" id="tabs"></nav><section id="panel"></section></div></div><hr class="game-divider"><div class="game-board"><div class="dice-area"><div class="dice-center"><div class="die" id="die-stock" role="img" aria-label="Stock die">–</div><div class="die" id="die-action" role="img" aria-label="Action die">–</div><div class="die" id="die-amount">–</div></div><button id="roll">Roll</button></div><div id="board" class="board"></div></div></div>
+</style><link rel="stylesheet" href="./trade-layout.css"><link rel="stylesheet" href="./desktop-game.css"><link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icon.svg"><meta name="apple-mobile-web-app-capable" content="yes"></head><body><main><div class="desktop-game-tools"><button id="chat-toggle" type="button" aria-expanded="false" aria-controls="room-chat" hidden>Chat</button></div><div class="game-layout"><div class="game-content"><div class="game-info"><div id="multi-bar" hidden><div id="multi-players"></div><div id="multi-status" aria-live="polite"></div></div><header><div><label>Net worth</label><strong id="worth"></strong></div><div><label for="cash">Cash ($)</label><input id="cash" readonly aria-readonly="true"></div></header><div id="holdings" class="holdings"></div><hr><div class="trade-layout"><nav class="tabs" id="tabs"></nav><section id="panel"></section></div></div><hr class="game-divider"><div class="game-board"><div class="dice-area"><div class="dice-center"><div class="die" id="die-stock" role="img" aria-label="Stock die"><span class="die-desktop" aria-hidden="true">–</span><span class="die-phone" aria-hidden="true">–</span></div><div class="die" id="die-action" role="img" aria-label="Action die"><span class="die-desktop" aria-hidden="true">–</span><span class="die-phone" aria-hidden="true">–</span></div><div class="die" id="die-amount">–</div></div><button id="roll">Roll</button></div><div id="board" class="board"></div></div></div>
 <aside id="room-chat" aria-labelledby="chat-heading" hidden>
   <h2 id="chat-heading">Game chat</h2>
   <div id="chat-messages" role="log" aria-label="Game messages" tabindex="0"></div>
@@ -167,7 +171,13 @@ if(mode==='trade'){
 }if(mode!=='sell'){
   g.s[t]+=n*1000;
   g.lastBuy[t]=g.p[t];
-}g.c=balance;q=0;extra=0;refresh();return}else return;panel()});$('online').onclick=()=>location.href='./index.html';$('reset').onclick=()=>{if(!multiplayer&&!rolling&&confirm('Start a new virtual game with $10,000?')){g=fresh();q=0;extra=0;refresh()}};
+}g.c=balance;q=0;extra=0;refresh();return}else return;panel()});$('online').onclick=()=>location.href='./index.html';$('reset').onclick=()=>{
+  if(multiplayer){
+    if(confirm('Are you sure? Start a new online game? Your current game will stay in My Games.'))location.href='./online.html?multi=create';
+    return;
+  }
+  if(!rolling&&confirm('Start a new virtual game with $10,000?')){g=fresh();q=0;extra=0;refresh()}
+};
 function drawBoard(){const board=$('board');if(!board.children.length){board.innerHTML=names.map((n,i)=>'<div class="board-col" style="--stock:'+colors[i]+';--piece:'+['#e9ca22','#db559b','#46ae37','#ef8526','#d4d4d4','#f1b000'][i]+'"><div class="board-name">'+n+'</div>'+Array.from({length:41},(_,j)=>{const v=200-j*5;const special=v===200?'SPLIT':v===100?'DIVIDEND':v===0?'BANKRUPT':'';return '<div class="board-row '+(special?'special':'')+'" data-price="'+v+'"><span>'+v+'</span><small>'+special+'</small></div>'}).join('')+'<div class="marker" aria-hidden="true"></div><span class="last-buy-dot" aria-hidden="true" hidden></span></div>').join('')}
   [...board.children].forEach((col,i)=>{
     col.style.setProperty('--position',String((200-g.p[i])/5));
@@ -186,11 +196,13 @@ function showDice(dice){
   const stock = dice ? names[dice[0]] : '';
   const die = $('die-stock');
   const shortNames = {Grain:'GRN', Bonds:'BND', Silver:'SILV', Gold:'GLD'};
-  die.textContent = shortNames[stock] || stock.toUpperCase() || '–';
+  die.querySelector('.die-desktop').textContent = stock === 'Silver' ? 'SILV' : stock.toUpperCase() || '–';
+  die.querySelector('.die-phone').textContent = shortNames[stock] || stock.toUpperCase() || '–';
   die.setAttribute('aria-label', stock ? 'Stock die: ' + stock : 'Stock die');
   const action = dice ? dice[1] : '';
   const actionDie = $('die-action');
-  actionDie.textContent = action === 'DOWN' ? 'DN' : action || '–';
+  actionDie.querySelector('.die-desktop').textContent = action || '–';
+  actionDie.querySelector('.die-phone').textContent = action === 'DOWN' ? 'DN' : action || '–';
   actionDie.setAttribute('aria-label', action ? 'Action die: ' + action : 'Action die');
   $('die-amount').textContent = dice ? dice[2] : '–';
 }
@@ -200,4 +212,4 @@ function applyRoll(dice){const [i,action,amount]=dice;g.dice=dice;if(action==='D
 
 $('roll').onclick=()=>{if(multiplayer){window.multiRoll?.();return}if(rolling)return;rolling=true;$('roll').disabled=true;const dice=randomRoll(),area=$('roll').parentElement;area.classList.add('rolling');const timer=setInterval(()=>showDice(randomRoll()),85);setTimeout(()=>{clearInterval(timer);area.classList.remove('rolling');rolling=false;$('roll').disabled=false;applyRoll(dice)},850)};
 refresh();if(multiplayer){$('roll').disabled=true;$('reset').disabled=true;$('multi-dialog').showModal();import('./multiplayer.js').catch(e=>{$('multi-error').textContent='Unable to load multiplayer: '+e.message})}
-</script><script>if ("serviceWorker" in navigator && location.protocol === "https:") navigator.serviceWorker.register("./sw.js").catch(console.warn);</script><script>document.getElementById('share-app').addEventListener('click',async()=>{const url='https://mickhodgson95.github.io/Stock-ticker/';try{if(navigator.share){await navigator.share({title:'Stock Ticker',url});return}if(navigator.clipboard){await navigator.clipboard.writeText(url);alert('App link copied');return}}catch(e){if(e.name==='AbortError')return}prompt('Copy the app link:',url)});</script><script>document.getElementById('my-games-bottom').addEventListener('click',async()=>{try{const m=await import('./games-popup.js');await m.openGames()}catch(e){alert('Unable to open My Games: '+e.message)}});</script></body></html>
+</script><script>if ("serviceWorker" in navigator && location.protocol === "https:") navigator.serviceWorker.register("./sw.js").catch(console.warn);</script><script>document.getElementById('share-app').addEventListener('click',async()=>{const url='https://mickhodgson95.github.io/stock-ticker/';try{if(navigator.share){await navigator.share({title:'Stock Ticker',url});return}if(navigator.clipboard){await navigator.clipboard.writeText(url);alert('App link copied');return}}catch(e){if(e.name==='AbortError')return}prompt('Copy the app link:',url)});</script><script>document.getElementById('my-games-bottom').addEventListener('click',async()=>{try{const m=await import('./games-popup.js');await m.openGames()}catch(e){alert('Unable to open My Games: '+e.message)}});</script></body></html>

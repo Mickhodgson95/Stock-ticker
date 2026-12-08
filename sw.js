@@ -1,4 +1,4 @@
-const CACHE='stock-ticker-v38';const FILES=['./','./index.html','./online.html','./offline-invitation.html','./multiplayer.js','./games-popup.js','./firebase.js','./account.js','./saved-games.js','./trade-layout.css','./desktop-game.css','./room-chat.js','./manifest.webmanifest','./icon.svg'];self.addEventListener('install',e=>e.waitUntil(caches.open(CACHE).then(c=>c.addAll(FILES)).then(()=>self.skipWaiting())));self.addEventListener('activate',e=>e.waitUntil(caches.keys().then(keys=>Promise.all(keys.filter(k=>k!==CACHE).map(k=>caches.delete(k)))).then(()=>self.clients.claim())));self.addEventListener('fetch', event => {
+const CACHE='stock-ticker-v39';const FILES=['./','./index.html','./online.html','./offline-invitation.html','./multiplayer.js','./games-popup.js','./firebase.js','./account.js','./saved-games.js','./trade-layout.css','./desktop-game.css','./room-chat.js','./manifest.webmanifest','./icon.svg'];self.addEventListener('install',e=>e.waitUntil(caches.open(CACHE).then(c=>c.addAll(FILES)).then(()=>self.skipWaiting())));self.addEventListener('activate',e=>e.waitUntil(caches.keys().then(keys=>Promise.all(keys.filter(k=>k!==CACHE).map(k=>caches.delete(k)))).then(()=>self.clients.claim())));self.addEventListener('fetch', event => {
   const request = event.request;
   const url = new URL(request.url);
   if (request.method !== 'GET' || url.origin !== self.location.origin) return;
@@ -8,6 +8,10 @@ const CACHE='stock-ticker-v38';const FILES=['./','./index.html','./online.html',
     && url.searchParams.get('multi') === 'join';
 
   event.respondWith(fetch(request, invitation ? {cache: 'no-store'} : undefined).then(response => {
+    if (response.status === 404 && request.mode === 'navigate' && url.pathname.startsWith('/Stock-ticker/')) {
+      url.pathname = url.pathname.replace(/^\/Stock-ticker\//, '/stock-ticker/');
+      return Response.redirect(url.href);
+    }
     if (response.ok) {
       const copy = response.clone();
       caches.open(CACHE).then(cache => cache.put(request, copy));

@@ -34,13 +34,14 @@ function closeChat() {
   send.disabled = true;
 }
 
-function showMessages(snapshot) {
+function showMessages(snapshot, uid) {
   const nearBottom = messages.scrollHeight - messages.scrollTop - messages.clientHeight < 30;
   const entries = document.createDocumentFragment();
   snapshot.forEach(child => {
     const message = child.val();
     const row = document.createElement('p');
     row.className = 'chat-message';
+    row.classList.toggle('own-message', message.uid === uid);
     const author = document.createElement('b');
     author.textContent = message.name;
     const text = document.createElement('span');
@@ -68,7 +69,7 @@ export function toggleRoomChat(code, uid, name, desktop) {
   send.disabled = true;
   stopListening = onValue(query(room, orderByKey(), limitToLast(100)), snapshot => {
     if (activeRoom !== session) return;
-    showMessages(snapshot);
+    showMessages(snapshot, uid);
     if (status.textContent === 'Loading messages…') report('');
     if (!session.sending) send.disabled = false;
   }, () => {

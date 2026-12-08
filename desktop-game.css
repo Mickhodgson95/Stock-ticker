@@ -10,6 +10,12 @@
   display: none;
 }
 
+@media (hover: hover) and (pointer: fine) {
+  main .bottom-nav {
+    margin-top: auto;
+  }
+}
+
 @media (min-width: 860px) and (hover: hover) and (pointer: fine) {
   .desktop-game-tools:has(#chat-toggle:not([hidden])) {
     display: flex;
@@ -18,12 +24,12 @@
   }
 
   main:has(#room-chat:not([hidden])) {
-    max-width: 1160px;
+    max-width: 1300px;
   }
 
   .game-layout:has(#room-chat:not([hidden])) {
     display: grid;
-    grid-template-columns: minmax(0, 1fr) minmax(240px, 27%);
+    grid-template-columns: minmax(0, 1fr) clamp(350px, 41%, 420px);
     gap: 18px;
     align-items: start;
   }
@@ -42,7 +48,8 @@
     display: flex;
     flex-direction: column;
     gap: 10px;
-    height: clamp(320px, calc(100dvh - 120px), 680px);
+    align-self: stretch;
+    contain: size;
     padding: 12px;
     min-width: 0;
     border: 1px solid #444;
@@ -60,12 +67,29 @@
     overflow-y: auto;
     overflow-wrap: anywhere;
     overscroll-behavior: contain;
+    scrollbar-width: none;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  #chat-messages::-webkit-scrollbar {
+    display: none;
   }
 
   .chat-message {
+    flex: none;
+    align-self: flex-start;
+    max-width: 90%;
     margin: 0;
-    padding: 8px 0;
-    border-bottom: 1px solid #333;
+    padding: 6px 12px;
+    border: 1px solid #555;
+    border-radius: 16px;
+  }
+
+  .own-message {
+    align-self: flex-end;
+    text-align: right;
   }
 
   .chat-message b {
@@ -126,20 +150,16 @@
 
 @media (min-width: 1320px) and (hover: hover) and (pointer: fine) {
   main:has(#room-chat:not([hidden])) {
-    max-width: 1550px;
+    max-width: 1690px;
   }
 
   .game-layout:has(#room-chat:not([hidden])) {
-    grid-template-columns: minmax(0, 1fr) 280px;
-  }
-
-  #room-chat {
-    height: clamp(320px, calc(100dvh - 154px), 680px);
+    grid-template-columns: minmax(0, 1fr) 420px;
   }
 
   .game-layout:has(#room-chat:not([hidden])) .game-content {
     display: grid;
-    grid-template-columns: minmax(430px, 5fr) minmax(480px, 6fr);
+    grid-template-columns: minmax(360px, 5fr) minmax(420px, 6fr);
     grid-template-rows: min-content 1fr;
     column-gap: 20px;
     align-items: start;
