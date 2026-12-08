@@ -68,3 +68,51 @@
     --label-font: 11px;
   }
 }
+
+.trade-layout:has([data-mode="trade"].active) .stocks .stock {
+  padding-block: 2.5px;
+}
+
+.trade-layout .trade-field {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 6px 8px;
+}
+
+.trade-field label,
+.trade-field-label {
+  margin: 0;
+  color: #aaa;
+  font-size: clamp(11px, 2.5vw, 13px);
+  white-space: nowrap;
+}
+
+.trade-layout .trade-field input {
+  field-sizing: content;
+  width: min(100%, 8ch);
+  min-width: 2ch;
+  max-width: 100%;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  appearance: textfield;
+  text-align: center;
+}
+
+@supports (field-sizing: content) {
+  .trade-layout .trade-field input {
+    width: auto;
+  }
+}
+
+.trade-field input::-webkit-inner-spin-button,
+.trade-field input::-webkit-outer-spin-button {
+  appearance: none;
+}
+
+.trade-field-value {
+  overflow-wrap: anywhere;
+  text-align: center;
+}
