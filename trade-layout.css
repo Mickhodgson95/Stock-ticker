@@ -61,6 +61,8 @@
   place-items: center;
   padding: 0;
   border-radius: 50%;
+  touch-action: manipulation;
+  user-select: none;
 }
 
 .trade-layout .action-step [data-act="qmax"]:last-child {
