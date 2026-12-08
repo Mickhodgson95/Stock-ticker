@@ -1,1 +1,23 @@
-const CACHE='stock-ticker-v35';const FILES=['./','./index.html','./online.html','./multiplayer.js','./games-popup.js','./firebase.js','./account.js','./saved-games.js','./trade-layout.css','./desktop-game.css','./room-chat.js','./manifest.webmanifest','./icon.svg'];self.addEventListener('install',e=>e.waitUntil(caches.open(CACHE).then(c=>c.addAll(FILES)).then(()=>self.skipWaiting())));self.addEventListener('activate',e=>e.waitUntil(caches.keys().then(keys=>Promise.all(keys.filter(k=>k!==CACHE).map(k=>caches.delete(k)))).then(()=>self.clients.claim())));self.addEventListener('fetch',e=>{if(e.request.method!=='GET'||new URL(e.request.url).origin!==self.location.origin)return;e.respondWith(fetch(e.request).then(r=>{if(r.ok){const copy=r.clone();caches.open(CACHE).then(c=>c.put(e.request,copy))}return r}).catch(()=>caches.match(e.request).then(r=>r||(e.request.mode==='navigate'?caches.match('./index.html'):Response.error()))))});
+const CACHE='stock-ticker-v36';const FILES=['./','./index.html','./online.html','./offline-invitation.html','./multiplayer.js','./games-popup.js','./firebase.js','./account.js','./saved-games.js','./trade-layout.css','./desktop-game.css','./room-chat.js','./manifest.webmanifest','./icon.svg'];self.addEventListener('install',e=>e.waitUntil(caches.open(CACHE).then(c=>c.addAll(FILES)).then(()=>self.skipWaiting())));self.addEventListener('activate',e=>e.waitUntil(caches.keys().then(keys=>Promise.all(keys.filter(k=>k!==CACHE).map(k=>caches.delete(k)))).then(()=>self.clients.claim())));self.addEventListener('fetch', event => {
+  const request = event.request;
+  const url = new URL(request.url);
+  if (request.method !== 'GET' || url.origin !== self.location.origin) return;
+
+  const invitation = request.mode === 'navigate'
+    && url.pathname === new URL('online.html', self.registration.scope).pathname
+    && url.searchParams.get('multi') === 'join';
+
+  event.respondWith(fetch(request, invitation ? {cache: 'no-store'} : undefined).then(response => {
+    if (response.ok) {
+      const copy = response.clone();
+      caches.open(CACHE).then(cache => cache.put(request, copy));
+    }
+    return response;
+  }).catch(async () => {
+    if (invitation) return (await caches.match('./offline-invitation.html')) || Response.error();
+    const cached = await caches.match(request);
+    if (cached) return cached;
+    if (request.mode === 'navigate') return (await caches.match('./index.html')) || Response.error();
+    return Response.error();
+  }));
+});

@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#1c1c1c">
+  <title>Offline · Stock Ticker</title>
+  <style>
+    * { box-sizing: border-box; }
+    body { margin: 0; background: #111; color: #eee; font: 15px system-ui, sans-serif; }
+    dialog {
+      position: fixed;
+      inset: 0;
+      width: min(350px, 90vw);
+      margin: auto;
+      padding: 18px;
+      border: 1px solid #555;
+      border-radius: 15px;
+      background: #1c1c1c;
+      color: inherit;
+    }
+    h1 { margin: 0; font-size: 20px; }
+    .actions { display: flex; flex-wrap: wrap; gap: 8px; }
+    .actions > * {
+      padding: 7px 12px;
+      border: 1px solid #555;
+      border-radius: 20px;
+      background: transparent;
+      color: inherit;
+      font: inherit;
+      text-decoration: none;
+    }
+  </style>
+</head>
+<body>
+  <dialog open aria-labelledby="offline-title" aria-describedby="offline-message">
+    <h1 id="offline-title">You’re offline.</h1>
+    <p id="offline-message">Reconnect to join.</p>
+    <div class="actions">
+      <button type="button" onclick="location.reload()">Try again</button>
+      <a href="./">Back to Calculator</a>
+    </div>
+  </dialog>
+</body>
+</html>
