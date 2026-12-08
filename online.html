@@ -172,10 +172,7 @@ if(mode==='trade'){
   g.s[t]+=n*1000;
   g.lastBuy[t]=g.p[t];
 }g.c=balance;q=0;extra=0;refresh();return}else return;panel()});$('online').onclick=()=>location.href='./index.html';$('reset').onclick=()=>{
-  if(multiplayer){
-    if(confirm('Are you sure? Start a new online game? Your current game will stay in My Games.'))location.href='./online.html?multi=create';
-    return;
-  }
+  if(multiplayer){window.restartOnlineGame?.();return;}
   if(!rolling&&confirm('Start a new virtual game with $10,000?')){g=fresh();q=0;extra=0;refresh()}
 };
 function drawBoard(){const board=$('board');if(!board.children.length){board.innerHTML=names.map((n,i)=>'<div class="board-col" style="--stock:'+colors[i]+';--piece:'+['#e9ca22','#db559b','#46ae37','#ef8526','#d4d4d4','#f1b000'][i]+'"><div class="board-name">'+n+'</div>'+Array.from({length:41},(_,j)=>{const v=200-j*5;const special=v===200?'SPLIT':v===100?'DIVIDEND':v===0?'BANKRUPT':'';return '<div class="board-row '+(special?'special':'')+'" data-price="'+v+'"><span>'+v+'</span><small>'+special+'</small></div>'}).join('')+'<div class="marker" aria-hidden="true"></div><span class="last-buy-dot" aria-hidden="true" hidden></span></div>').join('')}
