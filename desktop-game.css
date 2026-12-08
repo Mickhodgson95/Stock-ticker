@@ -99,13 +99,24 @@
   .game-layout:has(#room-chat[hidden]) .game-content {
     display: grid;
     grid-template-columns: minmax(430px, 5fr) minmax(480px, 6fr);
-    gap: 24px;
+    grid-template-rows: min-content 1fr;
+    column-gap: 24px;
     align-items: start;
   }
 
-  .game-layout:has(#room-chat[hidden]) :is(.game-info, .game-board) {
+  .game-layout:has(#room-chat[hidden]) .game-info {
+    grid-area: 1 / 1;
     display: block;
     min-width: 0;
+  }
+
+  .game-layout:has(#room-chat[hidden]) .dice-area {
+    grid-area: 2 / 1;
+  }
+
+  .game-layout:has(#room-chat[hidden]) .board {
+    grid-area: 1 / 2 / span 2;
+    --row: clamp(13px, calc((100dvh - 178px) / 41), 18px);
   }
 
   .game-layout:has(#room-chat[hidden]) .game-divider {
@@ -122,16 +133,31 @@
     grid-template-columns: minmax(0, 1fr) 280px;
   }
 
+  #room-chat {
+    height: clamp(320px, calc(100dvh - 154px), 680px);
+  }
+
   .game-layout:has(#room-chat:not([hidden])) .game-content {
     display: grid;
     grid-template-columns: minmax(430px, 5fr) minmax(480px, 6fr);
-    gap: 20px;
+    grid-template-rows: min-content 1fr;
+    column-gap: 20px;
     align-items: start;
   }
 
-  .game-layout:has(#room-chat:not([hidden])) :is(.game-info, .game-board) {
+  .game-layout:has(#room-chat:not([hidden])) .game-info {
+    grid-area: 1 / 1;
     display: block;
     min-width: 0;
+  }
+
+  .game-layout:has(#room-chat:not([hidden])) .dice-area {
+    grid-area: 2 / 1;
+  }
+
+  .game-layout:has(#room-chat:not([hidden])) .board {
+    grid-area: 1 / 2 / span 2;
+    --row: clamp(13px, calc((100dvh - 178px) / 41), 18px);
   }
 
   .game-layout:has(#room-chat:not([hidden])) .game-divider {
