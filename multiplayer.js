@@ -16,7 +16,24 @@ let migrating=false;
 function finishLegacy(){if(migrating||!active()||room.state.phase!=='trade')return;migrating=true;act(()=>mutate(s=>{if(s.turn!==uid||s.phase!=='trade')return;return advance(s)})).finally(()=>{migrating=false})}
 
 const randomCode=()=>Array.from(crypto.getRandomValues(new Uint8Array(8)),x=>x.toString(16).padStart(2,'0')).join('').toUpperCase();
-function render(){if(!room)return;const s=room.state;el('room-code').textContent=code;el('player-list').replaceChildren(...Object.entries(room.members||{}).map(([id,p])=>{const n=document.createElement('div');n.textContent=p.name+(id===room.host?' (Host)':'');return n}));el('start-game').hidden=room.host!==uid;el('start-game').disabled=busy||!connected||Object.keys(room.members||{}).length<2;
+const desktopChat = matchMedia('(min-width: 860px) and (hover: hover) and (pointer: fine)');
+const chatToggle = el('chat-toggle');
+let chatModule;
+
+chatToggle?.addEventListener('click', async () => {
+  if (!desktopChat.matches || room?.state?.status !== 'playing' || !room.state.players?.[uid]) return;
+  chatModule ??= import('./room-chat.js');
+  try {
+    const chat = await chatModule;
+    chatToggle.textContent = 'Chat';
+    if (desktopChat.matches) chat.toggleRoomChat(code, uid, room.members[uid].name, desktopChat);
+  } catch {
+    chatModule = undefined;
+    chatToggle.textContent = 'Retry chat';
+  }
+});
+
+function render(){if(!room)return;const s=room.state;if(chatToggle)chatToggle.hidden=s.status!=='playing'||!s.players?.[uid];el('room-code').textContent=code;el('player-list').replaceChildren(...Object.entries(room.members||{}).map(([id,p])=>{const n=document.createElement('div');n.textContent=p.name+(id===room.host?' (Host)':'');return n}));el('start-game').hidden=room.host!==uid;el('start-game').disabled=busy||!connected||Object.keys(room.members||{}).length<2;
 if(s.status!=='playing'){el('lobby').hidden=false;return}if(!s.players?.[uid]){message('Game already started without you.');return}
 dialog.close();el('multi-bar').hidden=false;el('multi-players').replaceChildren(...s.order.map(id=>{const p=s.players[id],n=document.createElement('div');n.className='player-card'+(id===s.turn?' current':'');const name=document.createElement('b');name.textContent=room.members[id]?.name||'Player';const worth=document.createElement('span');worth.textContent=money(p.cash+p.shares.reduce((sum,v,i)=>sum+v*s.prices[i]/100,0));n.append(name,worth);return n}));
 const changed=JSON.stringify(g.dice)!==JSON.stringify(s.dice||null);g={s:[...s.players[uid].shares],p:[...s.prices],c:s.players[uid].cash,dice:s.dice||null};if(mode!=='buy')q=Math.min(q,g.s[f]);extra=0;refresh();if(changed&&!first&&s.dice){const a=el('roll').parentElement;a.classList.add('rolling');setTimeout(()=>a.classList.remove('rolling'),500)}first=false;el('roll').disabled=!active()||s.phase!=='roll';el('reset').disabled=true;const execute=document.querySelector('[data-act="execute"]');if(execute&&!canTrade())execute.disabled=true;message(!connected?'Disconnected — reconnecting…':opening(s)?(s.turn===uid?'Opening purchases — everyone can buy; roll when everyone is ready':'Opening purchases — buy your initial shares'):s.turn===uid?(s.phase==='roll'?'Your turn — buy, sell or trade, then roll':'Passing turn…'):(room.members[s.turn]?.name||'Player')+"'s turn");if(s.phase==='trade')queueMicrotask(finishLegacy);}

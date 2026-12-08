@@ -1,0 +1,140 @@
+.game-layout,
+.game-content,
+.game-info,
+.game-board {
+  display: contents;
+}
+
+.desktop-game-tools,
+#room-chat {
+  display: none;
+}
+
+@media (min-width: 860px) and (hover: hover) and (pointer: fine) {
+  .desktop-game-tools:has(#chat-toggle:not([hidden])) {
+    display: flex;
+    justify-content: flex-end;
+    margin-bottom: 8px;
+  }
+
+  main:has(#room-chat:not([hidden])) {
+    max-width: 1160px;
+  }
+
+  .game-layout:has(#room-chat:not([hidden])) {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(240px, 27%);
+    gap: 18px;
+    align-items: start;
+  }
+
+  .game-layout:has(#room-chat:not([hidden])) .game-content {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+  }
+
+  .game-layout:has(#room-chat:not([hidden])) .game-divider {
+    width: 100%;
+  }
+
+  #room-chat {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    height: clamp(320px, calc(100dvh - 120px), 680px);
+    padding: 12px;
+    min-width: 0;
+    border: 1px solid #444;
+    border-radius: 12px;
+  }
+
+  #chat-heading {
+    margin: 0;
+    font-size: 16px;
+  }
+
+  #chat-messages {
+    flex: 1;
+    min-height: 0;
+    overflow-y: auto;
+    overflow-wrap: anywhere;
+    overscroll-behavior: contain;
+  }
+
+  .chat-message {
+    margin: 0;
+    padding: 8px 0;
+    border-bottom: 1px solid #333;
+  }
+
+  .chat-message b {
+    display: block;
+    margin-bottom: 3px;
+    color: #ffcf42;
+    font-size: 12px;
+  }
+
+  .chat-message span {
+    white-space: pre-wrap;
+  }
+
+  #chat-form {
+    display: flex;
+    gap: 6px;
+  }
+
+  #chat-status {
+    margin: 0;
+    color: #ccc;
+    font-size: 12px;
+  }
+}
+
+@media (min-width: 1180px) and (hover: hover) and (pointer: fine) {
+  main:has(#room-chat[hidden]) {
+    max-width: 1260px;
+  }
+
+  .game-layout:has(#room-chat[hidden]) .game-content {
+    display: grid;
+    grid-template-columns: minmax(430px, 5fr) minmax(480px, 6fr);
+    gap: 24px;
+    align-items: start;
+  }
+
+  .game-layout:has(#room-chat[hidden]) :is(.game-info, .game-board) {
+    display: block;
+    min-width: 0;
+  }
+
+  .game-layout:has(#room-chat[hidden]) .game-divider {
+    display: none;
+  }
+}
+
+@media (min-width: 1320px) and (hover: hover) and (pointer: fine) {
+  main:has(#room-chat:not([hidden])) {
+    max-width: 1550px;
+  }
+
+  .game-layout:has(#room-chat:not([hidden])) {
+    grid-template-columns: minmax(0, 1fr) 280px;
+  }
+
+  .game-layout:has(#room-chat:not([hidden])) .game-content {
+    display: grid;
+    grid-template-columns: minmax(430px, 5fr) minmax(480px, 6fr);
+    gap: 20px;
+    align-items: start;
+  }
+
+  .game-layout:has(#room-chat:not([hidden])) :is(.game-info, .game-board) {
+    display: block;
+    min-width: 0;
+  }
+
+  .game-layout:has(#room-chat:not([hidden])) .game-divider {
+    display: none;
+  }
+}
