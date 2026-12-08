@@ -38,6 +38,12 @@
                 "$i": {
                   ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() % 1000 === 0"
                 }
+              },
+              "lastBuy": {
+                "$i": {
+                  ".validate": "$i.matches(/^[0-5]$/) && newData.isNumber() && newData.val() >= 5 && newData.val() <= 195 && newData.val() % 5 === 0 && (newData.val() === data.val() || (auth.uid === $uid && newData.val() === root.child('rooms').child($code).child('state').child('prices').child($i).val() && newData.parent().parent().child('shares').child($i).val() > data.parent().parent().child('shares').child($i).val()))"
+                },
+                ".validate": "newData.hasChildren()"
               }
             }
           }
