@@ -74,36 +74,40 @@
 }
 
 .trade-layout .trade-field {
-  display: flex;
+  display: grid;
+  grid-template-columns: minmax(min-content, 1fr) minmax(0, max-content) minmax(0, 1fr);
+  grid-template-areas: "value label .";
   align-items: center;
-  justify-content: center;
-  gap: 6px;
-  padding: 6px 8px;
+  column-gap: 4px;
+  padding: 6px 9px;
 }
 
 .trade-field label,
 .trade-field-label {
+  grid-area: label;
   margin: 0;
   color: #aaa;
   font-size: clamp(11px, 2.5vw, 13px);
-  white-space: nowrap;
+  text-align: center;
+  overflow-wrap: anywhere;
 }
 
 .trade-layout .trade-field input {
-  field-sizing: content;
-  width: min(100%, 8ch);
-  min-width: 2ch;
-  max-width: 100%;
+  grid-area: value;
+  width: 100%;
+  min-width: 0;
   padding: 0;
   border: 0;
   border-radius: 0;
   appearance: textfield;
-  text-align: center;
+  text-align: left;
 }
 
 @supports (field-sizing: content) {
   .trade-layout .trade-field input {
+    field-sizing: content;
     width: auto;
+    min-width: min-content;
   }
 }
 
@@ -113,6 +117,19 @@
 }
 
 .trade-field-value {
-  overflow-wrap: anywhere;
-  text-align: center;
+  grid-area: value;
+  white-space: nowrap;
+  text-align: left;
+}
+
+.trade-layout .step > #qty {
+  padding-inline-start: 9px;
+  text-align: left;
+}
+
+@media (hover: none) and (pointer: coarse) {
+  .trade-layout .trade-field {
+    min-height: 29px;
+    padding-block: 3px;
+  }
 }
