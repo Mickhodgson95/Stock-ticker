@@ -1,7 +1,7 @@
 import {db} from './firebase.js';
 import {ref,set,get,onValue,runTransaction} from 'https://www.gstatic.com/firebasejs/13.4.0/firebase-database.js';
 import {requireAccount} from './account.js';
-import {loadGames, rememberGame, migrateGames} from './saved-games.js';
+import {loadGames, rememberGame, migrateGames, saveGameTitle} from './saved-games.js';
 const el=id=>document.getElementById(id),dialog=el('multi-dialog'),status=el('multi-status');
 let uid,username,code,room,busy=false,unsub,connected=false,first=true;
 const clone=x=>JSON.parse(JSON.stringify(x)),newPlayer=()=>({cash:10000,shares:[0,0,0,0,0,0]}),normalize=x=>x.trim().toUpperCase().replace(/[-\s]/g,''),roomRef=()=>ref(db,'rooms/'+code),stateRef=()=>ref(db,'rooms/'+code+'/state');
@@ -10,7 +10,19 @@ const active=()=>connected&&!busy&&room?.state?.status==='playing'&&room.state.t
 const opening=s=>s?.status==='playing'&&s.phase==='roll'&&!s.dice;
 const canTrade=()=>connected&&!busy&&!!room?.state?.players?.[uid]&&((opening(room.state)&&mode==='buy')||(active()&&room.state.phase==='roll'));
 function gameName(r){const others=Object.entries(r.members||{}).filter(([id])=>id!==uid).map(([,p])=>p.name);return others.length?'Game with '+others.join(', '):'Waiting for players'}
-async function showGames(){el('entry').hidden=true;el('lobby').hidden=true;el('my-games').hidden=false;const target=el('saved-games');target.textContent='Loading games…';const list=await loadGames(uid);const entries=await Promise.all(Object.keys(list).map(async c=>{try{const r=(await get(ref(db,'rooms/'+c))).val();if(!r?.members?.[uid])return null;return {c,r,meta:list[c]}}catch{return null}}));target.replaceChildren();for(const item of entries.filter(Boolean).sort((a,b)=>(b.r.members[uid].joined||0)-(a.r.members[uid].joined||0))){const {c,r,meta}=item;const row=document.createElement('div');row.className='saved-row';const open=document.createElement('button');open.textContent=meta.title||gameName(r);const detail=document.createElement('small');detail.textContent=new Date(r.members[r.host]?.joined||r.members[uid].joined).toLocaleDateString()+' · '+(r.state.status==='lobby'?'Lobby':r.state.turn===uid?'Your turn':'Waiting')+' · '+c.slice(-4);open.append(document.createElement('br'),detail);open.onclick=()=>{el('my-games').hidden=true;attach(c)};const rename=document.createElement('button');rename.textContent='Rename';rename.onclick=()=>{const title=prompt('Game title (blank for automatic name)',meta.title||'');if(title!==null){remember(c,{title:title.trim().slice(0,80)});showGames()}};row.append(open,rename);target.append(row)}if(!target.children.length)target.textContent='No accessible saved games on this device.'}
+async function showGames(){el('entry').hidden=true;el('lobby').hidden=true;el('my-games').hidden=false;const target=el('saved-games');target.textContent='Loading games…';const list=await loadGames(uid);const entries=await Promise.all(Object.keys(list).map(async c=>{try{const r=(await get(ref(db,'rooms/'+c))).val();if(!r?.members?.[uid])return null;return {c,r,meta:list[c]}}catch{return null}}));target.replaceChildren();for(const item of entries.filter(Boolean).sort((a,b)=>(b.r.members[uid].joined||0)-(a.r.members[uid].joined||0))){const {c,r,meta}=item;const row=document.createElement('div');row.className='saved-row';const open=document.createElement('button');open.textContent=meta.title||gameName(r);const detail=document.createElement('small');detail.textContent=new Date(r.members[r.host]?.joined||r.members[uid].joined).toLocaleDateString()+' · '+(r.state.status==='lobby'?'Lobby':r.state.turn===uid?'Your turn':'Waiting')+' · '+c.slice(-4);open.append(document.createElement('br'),detail);open.onclick=()=>{el('my-games').hidden=true;attach(c)};const rename=document.createElement('button');rename.textContent='Rename';rename.onclick=async()=>{
+  const title=prompt('Game title (blank for automatic name)',meta.title||'');
+  if(title===null)return;
+  rename.disabled=true;
+  try {
+    await saveGameTitle(uid,c,title.trim().slice(0,80));
+    await showGames();
+  } catch(error) {
+    message('Unable to rename game: '+error.message);
+  } finally {
+    rename.disabled=false;
+  }
+};row.append(open,rename);target.append(row)}if(!target.children.length)target.textContent='No accessible saved games on this device.'}
 function advance(s){s.turn=s.order[(s.order.indexOf(s.turn)+1)%s.order.length];s.phase='roll';return s}
 let migrating=false;
 function finishLegacy(){if(migrating||!active()||room.state.phase!=='trade')return;migrating=true;act(()=>mutate(s=>{if(s.turn!==uid||s.phase!=='trade')return;return advance(s)})).finally(()=>{migrating=false})}
