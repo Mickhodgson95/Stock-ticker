@@ -51,6 +51,10 @@
   grid-template-columns: 28px minmax(0, 1fr) 28px 38px 42px;
 }
 
+.trade-layout .action-step [data-act="qmax"]:last-child {
+  grid-column: 4 / -1;
+}
+
 .trade-layout .step input,
 .trade-layout .readout {
   min-width: 0;
