@@ -1,5 +1,11 @@
 'use strict';
 
+const groupedTradeAmount = new Intl.NumberFormat('en-US', {maximumFractionDigits: 20});
+
+function formatTradeAmount(amount) {
+  return Math.abs(amount) < 10000 ? String(amount) : groupedTradeAmount.format(amount);
+}
+
 function updateTradeControls(panel, html, update) {
   if (!update) {
     panel.innerHTML = html;
@@ -20,18 +26,28 @@ function updateTradeControls(panel, html, update) {
   }
 }
 
-function enableZeroEntry(root, selector) {
+function enableTradeAmountEntry(root, selector) {
   root.addEventListener('focusin', event => {
-    if (event.target.matches(selector) && event.target.value === '0') event.target.value = '';
+    const input = event.target;
+    if (!input.matches(selector)) return;
+    if (input.value === '0') input.value = '';
   });
   root.addEventListener('focusout', event => {
-    if (event.target.matches(selector) && event.target.value === '') event.target.value = '0';
+    const input = event.target;
+    if (!input.matches(selector)) return;
+    const amount = Number(input.value.replaceAll(',', ''));
+    input.value = formatTradeAmount(Number.isFinite(amount) ? Math.max(0, amount) : 0);
   });
   root.addEventListener('input', event => {
     const input = event.target;
     if (!input.matches(selector)) return;
-    const value = input.value.replace(/^0+(?=[0-9])/, '');
-    if (input.value !== value) input.value = value;
+    const clean = value => value.replaceAll(',', '').replace(/^0+(?=[0-9])/, '');
+    const value = clean(input.value);
+    if (input.value !== value) {
+      const caret = clean(input.value.slice(0, input.selectionStart)).length;
+      input.value = value;
+      input.setSelectionRange(caret, caret);
+    }
   });
 }
 
