@@ -4,10 +4,28 @@
 .dragfield{touch-action:none;user-select:none;-webkit-user-select:none;cursor:ns-resize;border:1px solid #555;border-radius:7px;text-align:center;padding:7px 1px;font-size:clamp(10px,2.5vw,15px);font-variant-numeric:tabular-nums;min-width:0;overflow:hidden}.dragfield.active{background:#444;border-color:#eee}.dragfield.editing{padding:0;touch-action:auto;cursor:text}.holdings .dragfield.editing input{border:0;outline:1px solid #aaa;border-radius:6px;padding:7px 1px;font-size:inherit;width:100%;user-select:text;-webkit-user-select:text;touch-action:auto}main{min-height:calc(100dvh - 20px);display:flex;flex-direction:column}.bottom-nav{margin-top:auto;padding-top:12px;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}.bottom-nav button{padding:7px 3px;font-size:clamp(12px,2.5vw,15px)}dialog{background:#1c1c1c;color:#eee;border:1px solid #555;border-radius:15px;width:min(350px,90vw);padding:18px}dialog::backdrop{background:#0009}dialog h2{text-align:center;margin:0 0 15px;font-size:20px}dialog button{display:block;width:100%;margin:7px 0;padding:10px}.step.buy-step{grid-template-columns:34px minmax(0,1fr) 34px 48px 58px}.buy-step .action{background:#eee;color:#111;border:0;font-weight:600}.buy-step .action:disabled{opacity:.35}.bottom-nav{grid-template-columns:repeat(4,minmax(0,1fr))}.bottom-nav button{white-space:normal;min-width:0}#games-popup{width:min(380px,92vw);max-height:85dvh;overflow:auto;background:#1c1c1c;color:#eee;border:1px solid #555;border-radius:15px;padding:18px}#games-popup::backdrop{background:#0009}#games-popup h2{text-align:center;margin:0 0 12px}#games-popup button{display:block;width:100%;margin:5px 0;padding:9px 6px;white-space:normal}.games-row{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px;align-items:center}.games-row small{font-size:11px;color:#aaa}#multi-bar{margin-bottom:4px}
 @media (hover: none) and (pointer: coarse) {
   main {
-    min-height: 0;
+    min-height: calc(var(--calculator-visible-height, 100svh) - 20px);
   }
 }
-</style><link rel="stylesheet" href="./trade-layout.css"><link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icon.svg"><meta name="apple-mobile-web-app-capable" content="yes"></head><body><main><header><div><label>Net worth</label><strong id="worth"></strong></div><div><label for="cash">Cash ($)</label><input id="cash" inputmode="decimal" type="number" min="0"></div></header><div id="holdings" class="holdings"></div><hr><div class="trade-layout"><nav class="tabs" id="tabs"></nav><section id="panel"></section></div><hr><div class="footer"><button id="undo">↶ Undo</button><button id="redo">↻ Redo</button></div><div class="bottom-nav"><button id="reset">New game</button><button id="share-app">Share App</button><button id="my-games-bottom">My Games</button><button id="online">Play Online</button></div><div id="notice" class="notice" hidden></div></main><dialog id="play-menu"><h2>Play Online</h2><button data-link="create">Create Game</button><button data-link="join">Join Game</button><button data-link="solo">Practice Solo</button></dialog><script>{
+</style><link rel="stylesheet" href="./trade-layout.css"><link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icon.svg"><meta name="apple-mobile-web-app-capable" content="yes"></head><body><main><header><div><label>Net worth</label><strong id="worth"></strong></div><div><label for="cash">Cash ($)</label><input id="cash" inputmode="decimal" type="number" min="0"></div></header><div id="holdings" class="holdings"></div><hr><div class="trade-layout"><nav class="tabs" id="tabs"></nav><section id="panel"></section></div><hr><div class="footer"><button id="undo">↶ Undo</button><button id="redo">↻ Redo</button></div><div class="bottom-nav"><button id="reset">New game</button><button id="share-app">Share App</button><button id="my-games-bottom">My Games</button><button id="online">Play Online</button></div><div id="notice" class="notice" hidden></div></main><script>
+(() => {
+  const viewport = window.visualViewport;
+  if (!viewport || !matchMedia('(hover: none) and (pointer: coarse)').matches) return;
+
+  const calculator = document.querySelector('main');
+  function fitVisibleScreen() {
+    if (viewport.scale === 1 && viewport.height > 0) {
+      calculator.style.setProperty('--calculator-visible-height', viewport.height + 'px');
+    }
+  }
+
+  fitVisibleScreen();
+  requestAnimationFrame(fitVisibleScreen);
+  viewport.addEventListener('resize', fitVisibleScreen);
+  window.addEventListener('resize', fitVisibleScreen);
+  window.addEventListener('pageshow', fitVisibleScreen);
+})();
+</script><dialog id="play-menu"><h2>Play Online</h2><button data-link="create">Create Game</button><button data-link="join">Join Game</button><button data-link="solo">Practice Solo</button></dialog><script>{
   const menu = document.getElementById('play-menu');
   menu.addEventListener('click', event => {
     const mode = event.target.dataset.link;
