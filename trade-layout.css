@@ -44,11 +44,23 @@
 }
 
 .trade-layout .step {
-  grid-template-columns: 28px minmax(0, 1fr) 28px 42px;
+  --step-circle: 28px;
+  --step-action: 52px;
+  container-type: inline-size;
+  grid-template-columns: var(--step-circle) minmax(0, 1fr) var(--step-circle) var(--step-action);
 }
 
 .trade-layout .step.action-step {
-  grid-template-columns: 28px minmax(0, 1fr) 28px 38px 42px;
+  grid-template-columns: var(--step-circle) minmax(0, 1fr) var(--step-circle) repeat(2, var(--step-action));
+}
+
+.trade-layout .step button:is([data-act$="-"], [data-act$="+"]) {
+  width: var(--step-circle);
+  height: var(--step-circle);
+  display: grid;
+  place-items: center;
+  padding: 0;
+  border-radius: 50%;
 }
 
 .trade-layout .action-step [data-act="qmax"]:last-child {
@@ -153,5 +165,23 @@
   }
   .divresult .action {
     padding-inline: 8px;
+  }
+}
+
+@container (max-width: 265px) {
+  .trade-layout .step .trade-field {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-areas: "label" "value";
+    padding-block: 3px;
+  }
+
+  .step .trade-field :is(label, .trade-field-label) {
+    font-size: 10px;
+    line-height: 1;
+  }
+
+  .step .trade-field input {
+    min-width: 0;
+    width: 100%;
   }
 }
