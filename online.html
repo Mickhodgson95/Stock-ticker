@@ -6,10 +6,6 @@ main .account-button, #multi-dialog .account-button{width:36px;height:36px;paddi
 #multi-dialog .account-button{position:absolute;top:10px;right:12px;margin:0}
 #account-dialog p{font-size:13px;overflow-wrap:anywhere}
 #account-dialog a{color:inherit}
-.die-face-short {
-  display: none;
-}
-
 @media (hover: none) and (pointer: coarse) {
   .player-card {
     display: flex;
@@ -89,12 +85,13 @@ main .account-button, #multi-dialog .account-button{width:36px;height:36px;paddi
     font-size: clamp(7.5px, 1.65vw, 12.5px);
   }
 
-  .die-face-full {
-    display: none;
+  .die {
+    line-height: 1;
+    text-align: center;
   }
 
-  .die-face-short {
-    display: inline;
+  #die-amount {
+    font-size: clamp(11.9px, 2.45vw, 18.2px);
   }
 
   #roll {
@@ -122,7 +119,7 @@ main .account-button, #multi-dialog .account-button{width:36px;height:36px;paddi
     height: 24px;
   }
 }
-</style><link rel="stylesheet" href="./trade-layout.css"><link rel="stylesheet" href="./desktop-game.css"><link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icon.svg"><meta name="apple-mobile-web-app-capable" content="yes"></head><body><main><div class="desktop-game-tools"><button id="chat-toggle" type="button" aria-expanded="false" aria-controls="room-chat" hidden>Chat</button></div><div class="game-layout"><div class="game-content"><div class="game-info"><div id="multi-bar" hidden><div id="multi-players"></div><div id="multi-status" aria-live="polite"></div></div><header><div><label>Net worth</label><strong id="worth"></strong></div><div><label for="cash">Cash ($)</label><input id="cash" readonly aria-readonly="true"></div></header><div id="holdings" class="holdings"></div><hr><div class="trade-layout"><nav class="tabs" id="tabs"></nav><section id="panel"></section></div></div><hr class="game-divider"><div class="game-board"><div class="dice-area"><div class="dice-center"><div class="die" id="die-stock" role="img" aria-label="Stock die"><span class="die-face-full" aria-hidden="true">–</span><span class="die-face-short" aria-hidden="true">–</span></div><div class="die" id="die-action" role="img" aria-label="Action die"><span class="die-face-full" aria-hidden="true">–</span><span class="die-face-short" aria-hidden="true">–</span></div><div class="die" id="die-amount">–</div></div><button id="roll">Roll</button></div><div id="board" class="board"></div></div></div>
+</style><link rel="stylesheet" href="./trade-layout.css"><link rel="stylesheet" href="./desktop-game.css"><link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icon.svg"><meta name="apple-mobile-web-app-capable" content="yes"></head><body><main><div class="desktop-game-tools"><button id="chat-toggle" type="button" aria-expanded="false" aria-controls="room-chat" hidden>Chat</button></div><div class="game-layout"><div class="game-content"><div class="game-info"><div id="multi-bar" hidden><div id="multi-players"></div><div id="multi-status" aria-live="polite"></div></div><header><div><label>Net worth</label><strong id="worth"></strong></div><div><label for="cash">Cash ($)</label><input id="cash" readonly aria-readonly="true"></div></header><div id="holdings" class="holdings"></div><hr><div class="trade-layout"><nav class="tabs" id="tabs"></nav><section id="panel"></section></div></div><hr class="game-divider"><div class="game-board"><div class="dice-area"><div class="dice-center"><div class="die" id="die-stock" role="img" aria-label="Stock die">–</div><div class="die" id="die-action" role="img" aria-label="Action die">–</div><div class="die" id="die-amount">–</div></div><button id="roll">Roll</button></div><div id="board" class="board"></div></div></div>
 <aside id="room-chat" aria-labelledby="chat-heading" hidden>
   <h2 id="chat-heading">Game chat</h2>
   <div id="chat-messages" role="log" aria-label="Game messages" tabindex="0"></div>
@@ -144,13 +141,11 @@ function showDice(dice){
   const stock = dice ? names[dice[0]] : '';
   const die = $('die-stock');
   const shortNames = {Grain:'GRN', Bonds:'BND', Silver:'SILV', Gold:'GLD'};
-  die.querySelector('.die-face-full').textContent = stock.toUpperCase() || '–';
-  die.querySelector('.die-face-short').textContent = shortNames[stock] || stock.toUpperCase() || '–';
+  die.textContent = shortNames[stock] || stock.toUpperCase() || '–';
   die.setAttribute('aria-label', stock ? 'Stock die: ' + stock : 'Stock die');
   const action = dice ? dice[1] : '';
   const actionDie = $('die-action');
-  actionDie.querySelector('.die-face-full').textContent = action || '–';
-  actionDie.querySelector('.die-face-short').textContent = action === 'DOWN' ? 'DN' : action || '–';
+  actionDie.textContent = action === 'DOWN' ? 'DN' : action || '–';
   actionDie.setAttribute('aria-label', action ? 'Action die: ' + action : 'Action die');
   $('die-amount').textContent = dice ? dice[2] : '–';
 }
