@@ -6,6 +6,10 @@ main .account-button, #multi-dialog .account-button{width:36px;height:36px;paddi
 #multi-dialog .account-button{position:absolute;top:10px;right:12px;margin:0}
 #account-dialog p{font-size:13px;overflow-wrap:anywhere}
 #account-dialog a{color:inherit}
+.die-face-short {
+  display: none;
+}
+
 @media (hover: none) and (pointer: coarse) {
   .player-card {
     display: flex;
@@ -56,6 +60,20 @@ main .account-button, #multi-dialog .account-button{width:36px;height:36px;paddi
     padding: 4px 5px;
   }
 
+  .holdings :is(.stock, .online-shares) {
+    display: grid;
+    align-items: center;
+    padding-block: 0;
+  }
+
+  .holdings .stock {
+    height: calc((1.36em + 12px) * .8);
+  }
+
+  .holdings .online-shares {
+    height: calc((1.36em + 16px) * .8);
+  }
+
   .trade-layout:has([data-mode="buy"].active, [data-mode="sell"].active) .quantity-label {
     display: none;
   }
@@ -69,10 +87,18 @@ main .account-button, #multi-dialog .account-button{width:36px;height:36px;paddi
   }
 
   .die {
-    width: clamp(25.2px, 5.6vw, 43.4px);
+    width: clamp(22.68px, 5.04vw, 39.06px);
     border-radius: 6px;
     box-shadow: 0 2px 0 #a48760;
-    font-size: clamp(8px, 1.85vw, 14px);
+    font-size: clamp(7.5px, 1.65vw, 12.5px);
+  }
+
+  .die-face-full {
+    display: none;
+  }
+
+  .die-face-short {
+    display: inline;
   }
 
   #roll {
@@ -81,7 +107,8 @@ main .account-button, #multi-dialog .account-button{width:36px;height:36px;paddi
   }
 
   .board {
-    --head: 20px;
+    --head: 16px;
+    --row: clamp(11.7px, 1.89vw, 16.2px);
   }
 
   .bottom-nav {
@@ -90,15 +117,16 @@ main .account-button, #multi-dialog .account-button{width:36px;height:36px;paddi
   }
 
   .bottom-nav button {
-    padding-block: 4px;
+    padding-block: 2px;
+    line-height: 1.15;
   }
 
   main .bottom-nav .account-button {
-    width: 30px;
-    height: 30px;
+    width: 24px;
+    height: 24px;
   }
 }
-</style><link rel="stylesheet" href="./trade-layout.css"><link rel="stylesheet" href="./desktop-game.css"><link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icon.svg"><meta name="apple-mobile-web-app-capable" content="yes"></head><body><main><div class="desktop-game-tools"><button id="chat-toggle" type="button" aria-expanded="false" aria-controls="room-chat" hidden>Chat</button></div><div class="game-layout"><div class="game-content"><div class="game-info"><div id="multi-bar" hidden><div id="multi-players"></div><div id="multi-status" aria-live="polite"></div></div><header><div><label>Net worth</label><strong id="worth"></strong></div><div><label for="cash">Cash ($)</label><input id="cash" readonly aria-readonly="true"></div></header><div id="holdings" class="holdings"></div><hr><div class="trade-layout"><nav class="tabs" id="tabs"></nav><section id="panel"></section></div></div><hr class="game-divider"><div class="game-board"><div class="dice-area"><div class="dice-center"><div class="die" id="die-stock">–</div><div class="die" id="die-action">–</div><div class="die" id="die-amount">–</div></div><button id="roll">Roll</button></div><div id="board" class="board"></div></div></div>
+</style><link rel="stylesheet" href="./trade-layout.css"><link rel="stylesheet" href="./desktop-game.css"><link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icon.svg"><meta name="apple-mobile-web-app-capable" content="yes"></head><body><main><div class="desktop-game-tools"><button id="chat-toggle" type="button" aria-expanded="false" aria-controls="room-chat" hidden>Chat</button></div><div class="game-layout"><div class="game-content"><div class="game-info"><div id="multi-bar" hidden><div id="multi-players"></div><div id="multi-status" aria-live="polite"></div></div><header><div><label>Net worth</label><strong id="worth"></strong></div><div><label for="cash">Cash ($)</label><input id="cash" readonly aria-readonly="true"></div></header><div id="holdings" class="holdings"></div><hr><div class="trade-layout"><nav class="tabs" id="tabs"></nav><section id="panel"></section></div></div><hr class="game-divider"><div class="game-board"><div class="dice-area"><div class="dice-center"><div class="die" id="die-stock" role="img" aria-label="Stock die"><span class="die-face-full" aria-hidden="true">–</span><span class="die-face-short" aria-hidden="true">–</span></div><div class="die" id="die-action" role="img" aria-label="Action die"><span class="die-face-full" aria-hidden="true">–</span><span class="die-face-short" aria-hidden="true">–</span></div><div class="die" id="die-amount">–</div></div><button id="roll">Roll</button></div><div id="board" class="board"></div></div></div>
 <aside id="room-chat" aria-labelledby="chat-heading" hidden>
   <h2 id="chat-heading">Game chat</h2>
   <div id="chat-messages" role="log" aria-label="Game messages" tabindex="0"></div>
@@ -110,7 +138,20 @@ main .account-button, #multi-dialog .account-button{width:36px;height:36px;paddi
 </aside></div><div class="bottom-nav"><button id="reset">New game</button><button id="share-app">Share App</button><button id="my-games-bottom">My Games</button><button id="online">Back to Calculator</button><button class="account-button" type="button" aria-label="Account" title="Account" hidden></button></div><div id="notice" class="notice" hidden></div></main><dialog id="multi-dialog"><h2>Private Game</h2><button class="account-button" type="button" aria-label="Account" title="Account" hidden></button><div id="entry"><input id="join-code" placeholder="Room code" maxlength="24" autocapitalize="characters"><button id="entry-submit">Continue</button></div><div id="my-games" hidden><h3>My Games</h3><div id="saved-games"></div><button onclick="location.href='./online.html?multi=create'">Create Game</button><button onclick="location.href='./online.html?multi=join'">Join Game</button></div><div id="lobby" hidden><label>Room code</label><strong id="room-code"></strong><button id="room-copy">Copy Invitation Link</button><button id="room-share">Share Invitation</button><div id="player-list"></div><button id="start-game">Start Game</button><p class="muted">Starting cash: $10,000 each</p></div><p id="multi-error" role="status"></p><button onclick="location.href='./index.html'">Back to Calculator</button></dialog><dialog id="account-dialog" aria-labelledby="account-title"><h2 id="account-title"></h2><div id="account-content"></div><p id="account-status" role="status"></p><button id="account-close" type="button" onclick="this.closest('dialog').close()">Close</button></dialog><script>
 'use strict';const names=['Grain','Ind','Bonds','Oil','Silver','Gold'],colors=['#F5E58A','#E9A5CB','#A8D69B','#F6B17C','#E4E4E4','#FFBF40'];const key='stock-ticker-online-v1';const fresh=()=>({s:[0,0,0,0,0,0],p:[100,100,100,100,100,100],c:10000,dice:null});const multiplayer=new URLSearchParams(location.search).has('multi');let g=fresh();let storage=true;try{const saved=multiplayer?null:JSON.parse(localStorage.getItem(key));if(saved&&Array.isArray(saved.s)&&saved.s.length===6&&Array.isArray(saved.p)&&saved.p.length===6&&Number.isFinite(saved.c))g=saved}catch(e){storage=false}let rolling=false;let mode='trade',f=0,t=1,d=0,rate=10,q=g.s[0],extra=0;const $=id=>document.getElementById(id),money=n=>'$'+n.toLocaleString('en-CA',{maximumFractionDigits:2}),num=n=>n.toLocaleString('en-CA'),positive=v=>Math.max(0,Number(v)||0),round=n=>Math.round(n*100)/100;function persist(){if(multiplayer)return;try{localStorage.setItem(key,JSON.stringify(g))}catch(e){storage=false}if(!storage){$('notice').hidden=false;$('notice').textContent='Automatic saving is unavailable in this browser.'}}function calc(){const sale=mode==='buy'?0:q*g.p[f]/100,unit=g.p[t]*10,low=unit>0?Math.floor(sale/unit+1e-9):0,max=unit>0?Math.floor((sale+g.c)/unit+1e-9):0,count=low+Math.min(extra,Math.max(0,max-low)),valid=Number.isSafeInteger(q)&&q>0&&q%1000===0&&(mode==='buy'?unit>0:q<=g.s[f]&&g.p[f]>0&&(mode==='sell'||(f!==t&&unit>0)));return{sale,unit,low,max,count,valid,used:Math.max(0,round(count*unit-sale))}}function header(){ $('worth').textContent=money(round(g.c+g.s.reduce((sum,s,i)=>sum+s*g.p[i]/100,0)));persist()}function holdings(){ $('cash').value=g.c;$('holdings').innerHTML='<span></span>'+names.map((n,i)=>`<div class="stock" style="background:${colors[i]}">${n}</div>`).join('')+'<label>Shares</label>'+names.map((n,i)=>`<div class="online-shares" aria-label="${n} shares">${g.s[i]}</div>`).join('');}function stockrow(label,kind,selected){return `${label?`<label>${label}</label>`:""}<div class="stocks">${names.map((n,i)=>`<button class="stock ${selected===i?'':'off'}" style="background:${colors[i]}" data-${kind}="${i}" aria-pressed="${selected===i}" ${kind==='to'&&mode==='trade'&&i===f?'disabled':''}>${n}</button>`).join('')}</div>`}function step(label,value,kind,minus,plus,last,editable,action=""){return `<label${kind==='q'?' class="quantity-label"':''}>${label}</label><div class="step${action?' buy-step':''}"><button data-act="${kind}-" ${minus?'disabled':''} aria-label="Decrease ${label}">−</button>${editable?`<input id="qty" aria-label="${label}" type="number" inputmode="numeric" min="0" step="1000" value="${value}">`:`<div class="readout">${value}</div>`}<button data-act="${kind}+" ${plus?'disabled':''} aria-label="Increase ${label}">+</button><button data-act="${kind}max">${last}</button>${action}</div>`}function result(n,i,action,disabled,msg=''){return `<div class="result"><b>${num(n)}</b><span class="chip" style="background:${colors[i]}">${names[i]}</span><span class="muted">${msg}</span><button class="action" data-act="execute" ${disabled?'disabled':''}>${action}</button></div>`}function panel(){const a=calc();$('tabs').innerHTML=['trade','buy','sell'].map((v,i)=>`<button data-mode="${v}" class="${mode===v?'active':''}" aria-pressed="${mode===v}">${['Trade','Buy','Sell'][i]}</button>`).join('');let h='';if(mode==='div'){let payout=g.p[d]>=100?g.s[d]*rate/100:0;h=stockrow('','div',d)+'<div class="rates">'+[5,10,20].map(r=>`<button data-rate="${r}" class="${rate===r?'active':''}">${r}</button>`).join('')+`</div><div class="result divresult"><div><label>Dividend payout</label><strong>${money(payout)}</strong>${g.p[d]<100?'<div class="muted">No dividend — below 100.</div>':!g.s[d]?'<div class="muted">No shares owned.</div>':''}</div><button class="action" data-act="collect" ${payout<=0?'disabled':''}>Collect</button></div>`}else{if(mode!=='buy')h+=stockrow(mode==='sell'?'':'Sell from','from',f);if(mode!=='sell')h+=stockrow(mode==='buy'?'':'Buy into','to',t);h+=step(mode==='buy'?'Shares to buy':'Shares to sell',q,'q',q<1000,q+1000>(mode==='buy'?a.max*1000:g.s[f]),mode==='buy'?'Max':'All',true,mode==='buy'?`<button class="action" data-act="execute" ${!a.valid||q/1000*a.unit>g.c?'disabled':''}>Buy</button>`:'');if(mode==='trade')h+=step('Cash to use',money(a.used),'e',extra===0||!a.valid,!a.valid||a.count>=a.max,'Max',false);if(a.valid){if(mode==='trade')h+=result(a.count*1000,t,'Trade',a.count===0||a.used>g.c,a.count===0?'Insufficient funds':a.count===a.max?'Max':'');else if(mode==='sell')h+=result(q,f,'Sell',false)}} $('panel').innerHTML=h;if(multiplayer&&!window.multiCanTrade?.()){const e=document.querySelector('[data-act="execute"]');if(e)e.disabled=true}}function refresh(){holdings();header();panel();drawBoard();showDice(g.dice)}$('cash').addEventListener('input',e=>{g.c=round(positive(e.target.value));extra=0;header();panel()});$('holdings').addEventListener('input',e=>{let x=e.target;if(x.dataset.s!==undefined){g.s[+x.dataset.s]=Math.floor(positive(x.value));if(+x.dataset.s===f&&mode!=='buy')q=g.s[f]}else if(x.dataset.p!==undefined){g.p[+x.dataset.p]=positive(x.value)}else return;extra=0;header();panel()});$('panel').addEventListener('input',e=>{if(e.target.id!=='qty')return;const cursor=e.target.value;q=positive(cursor);extra=0;panel();const el=$('qty');el.value=cursor;el.focus()});document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b||b.disabled||rolling)return;const z=b.dataset,a=calc();if(z.mode){mode=z.mode;if(f===t&&mode==='trade')t=(f+1)%6;q=mode==='buy'?1000:g.s[f];extra=0}else if(z.from!==undefined){f=+z.from;q=g.s[f];if(f===t)t=(f+1)%6;extra=0}else if(z.to!==undefined){t=+z.to;extra=0}else if(z.div!==undefined)d=+z.div;else if(z.rate!==undefined)rate=+z.rate;else if(z.act==='q-'){q=Math.max(0,q-1000);extra=0}else if(z.act==='q+'){q+=1000;extra=0}else if(z.act==='qmax'){q=mode==='buy'?a.max*1000:g.s[f];extra=0}else if(z.act==='e-')extra=Math.max(0,Math.min(extra,a.max-a.low)-1);else if(z.act==='e+')extra=Math.min(a.max-a.low,extra+1);else if(z.act==='emax')extra=Math.max(0,a.max-a.low);else if(z.act==='collect'){if(g.p[d]>=100&&g.s[d]>0){g.c=round(g.c+g.s[d]*rate/100);refresh();return}}else if(z.act==='execute'){if(multiplayer){window.multiTrade?.();return}const n=mode==='trade'?a.count:mode==='buy'?q/1000:0,balance=round(g.c+a.sale-(mode==='sell'?0:n*a.unit));if(!a.valid||balance<0||(mode==='trade'&&n<=0))return;if(mode!=='buy')g.s[f]-=q;if(mode!=='sell')g.s[t]+=n*1000;g.c=balance;q=0;extra=0;refresh();return}else return;panel()});$('online').onclick=()=>location.href='./index.html';$('reset').onclick=()=>{if(!multiplayer&&!rolling&&confirm('Start a new virtual game with $10,000?')){g=fresh();q=0;extra=0;refresh()}};
 function drawBoard(){const board=$('board');if(!board.children.length){board.innerHTML=names.map((n,i)=>'<div class="board-col" style="--stock:'+colors[i]+';--piece:'+['#e9ca22','#db559b','#46ae37','#ef8526','#d4d4d4','#f1b000'][i]+'"><div class="board-name">'+n+'</div>'+Array.from({length:41},(_,j)=>{const v=200-j*5;const special=v===200?'SPLIT':v===100?'DIVIDEND':v===0?'BANKRUPT':'';return '<div class="board-row '+(special?'special':'')+'" data-price="'+v+'"><span>'+v+'</span><small>'+special+'</small></div>'}).join('')+'<div class="marker" aria-hidden="true"></div></div>').join('')}[...board.children].forEach((col,i)=>{col.style.setProperty('--position',String((200-g.p[i])/5));col.setAttribute('aria-label',names[i]+' '+g.p[i]);});}
-function showDice(dice){$('die-stock').textContent=dice?names[dice[0]].toUpperCase():'–';$('die-action').textContent=dice?dice[1]:'–';$('die-amount').textContent=dice?dice[2]:'–'}
+function showDice(dice){
+  const stock = dice ? names[dice[0]] : '';
+  const die = $('die-stock');
+  const shortNames = {Grain:'GRN', Bonds:'BND', Silver:'SILV', Gold:'GLD'};
+  die.querySelector('.die-face-full').textContent = stock.toUpperCase() || '–';
+  die.querySelector('.die-face-short').textContent = shortNames[stock] || stock.toUpperCase() || '–';
+  die.setAttribute('aria-label', stock ? 'Stock die: ' + stock : 'Stock die');
+  const action = dice ? dice[1] : '';
+  const actionDie = $('die-action');
+  actionDie.querySelector('.die-face-full').textContent = action || '–';
+  actionDie.querySelector('.die-face-short').textContent = action === 'DOWN' ? 'DN' : action || '–';
+  actionDie.setAttribute('aria-label', action ? 'Action die: ' + action : 'Action die');
+  $('die-amount').textContent = dice ? dice[2] : '–';
+}
 function randomIndex(n){return Math.floor(Math.random()*n)}
 function randomRoll(){return [randomIndex(6),['UP','DOWN','DIV'][randomIndex(3)],[5,10,20][randomIndex(3)]]}
 function applyRoll(dice){const [i,action,amount]=dice;g.dice=dice;if(action==='DIV'){if(g.p[i]>=100)g.c=round(g.c+g.s[i]*amount/100)}else{const v=g.p[i]+(action==='UP'?amount:-amount);if(v>=200){g.s[i]*=2;g.p[i]=100}else if(v<=0){g.s[i]=0;g.p[i]=100}else g.p[i]=v}if(mode!=='buy')q=Math.min(q,g.s[f]);extra=0;refresh()}
