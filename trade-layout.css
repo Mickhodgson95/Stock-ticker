@@ -99,7 +99,6 @@
   padding: 0;
   border: 0;
   border-radius: 0;
-  appearance: textfield;
   text-align: left;
 }
 
@@ -109,6 +108,10 @@
     width: auto;
     min-width: min-content;
   }
+}
+
+.trade-field input {
+  appearance: textfield;
 }
 
 .trade-field input::-webkit-inner-spin-button,
@@ -122,14 +125,29 @@
   text-align: left;
 }
 
-.trade-layout .step > #qty {
-  padding-inline-start: 9px;
-  text-align: left;
+.trade-layout .quantity-field {
+  min-height: 0;
 }
 
 @media (hover: none) and (pointer: coarse) {
-  .trade-layout .trade-field {
+  .trade-layout .trade-field:not(.quantity-field) {
     min-height: 29px;
     padding-block: 3px;
+  }
+}
+
+@media (max-width: 380px) {
+  .trade-layout .buy-step .quantity-field {
+    grid-template-columns: minmax(min-content, auto) minmax(0, 1fr);
+    grid-template-areas: "value label";
+  }
+
+  .buy-step .quantity-field label,
+  .divresult .quantity-field .trade-field-label {
+    font-size: 10px;
+    line-height: 1;
+  }
+  .divresult .action {
+    padding-inline: 8px;
   }
 }
