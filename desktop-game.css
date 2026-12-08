@@ -6,6 +6,7 @@
 }
 
 .desktop-game-tools,
+.board-shares,
 #room-chat {
   display: none;
 }
@@ -13,6 +14,35 @@
 @media (hover: hover) and (pointer: fine) {
   main .bottom-nav {
     margin-top: auto;
+  }
+
+  .game-info .holdings {
+    display: none;
+  }
+
+  .die {
+    font-size: clamp(8.5px, 1.955vw, 15.3px);
+  }
+
+  #die-amount {
+    font-size: clamp(14.45px, 2.975vw, 22.1px);
+  }
+
+  .board {
+    --board-shares-height: 34px;
+  }
+
+  .board-shares {
+    display: grid;
+    align-items: center;
+    height: var(--board-shares-height);
+    padding: 0 4px 3px;
+  }
+
+  .board-shares .online-shares {
+    padding: 3px 2px;
+    background: #1c1c1c;
+    color: #eee;
   }
 }
 
@@ -140,7 +170,7 @@
 
   .game-layout:has(#room-chat[hidden]) .board {
     grid-area: 1 / 2 / span 2;
-    --row: clamp(13px, calc((100dvh - 178px) / 41), 18px);
+    --row: clamp(13px, calc((100dvh - 178px - var(--board-shares-height)) / 41), 18px);
   }
 
   .game-layout:has(#room-chat[hidden]) .game-divider {
@@ -177,7 +207,7 @@
 
   .game-layout:has(#room-chat:not([hidden])) .board {
     grid-area: 1 / 2 / span 2;
-    --row: clamp(13px, calc((100dvh - 178px) / 41), 18px);
+    --row: clamp(13px, calc((100dvh - 178px - var(--board-shares-height)) / 41), 18px);
   }
 
   .game-layout:has(#room-chat:not([hidden])) .game-divider {
