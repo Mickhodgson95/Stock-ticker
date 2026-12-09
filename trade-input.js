@@ -7,7 +7,7 @@ function formatTradeAmount(amount) {
 }
 
 function tradeTargetHeading(label, projection) {
-  return `<div class="trade-target-heading"><label>${label}</label><output class="trade-projection">${projection}</output></div>`;
+  return `<div class="trade-target-heading"><label>${label}</label><output class="caption trade-projection">${projection}</output></div>`;
 }
 
 function updateTradeControls(panel, html, update) {
