@@ -6,6 +6,10 @@ function formatTradeAmount(amount) {
   return Math.abs(amount) < 10000 ? String(amount) : groupedTradeAmount.format(amount);
 }
 
+function tradeTargetHeading(label, projection) {
+  return `<div class="trade-target-heading"><label>${label}</label><output class="trade-projection">${projection}</output></div>`;
+}
+
 function updateTradeControls(panel, html, update) {
   if (!update) {
     panel.innerHTML = html;
@@ -20,6 +24,12 @@ function updateTradeControls(panel, html, update) {
 
   const cash = panel.querySelector('.step .trade-field-value');
   if (cash) cash.textContent = next.content.querySelector('.step .trade-field-value').textContent;
+
+  const projection = panel.querySelector('.trade-projection');
+  if (projection) {
+    const text = next.content.querySelector('.trade-projection').textContent;
+    if (projection.textContent !== text) projection.textContent = text;
+  }
 
   if (update === 'step') {
     panel.querySelector('#qty').value = next.content.querySelector('#qty').value;

@@ -43,6 +43,18 @@
   margin-bottom: 5px;
 }
 
+.trade-target-heading {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.trade-projection {
+  font-size: var(--label-font);
+  text-align: right;
+}
+
 .trade-layout .step {
   --step-circle: 28px;
   --step-action: 52px;
