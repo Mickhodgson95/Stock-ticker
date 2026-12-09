@@ -8,6 +8,8 @@ main .account-button, #multi-dialog .account-button{width:36px;height:36px;paddi
 #account-dialog a{color:inherit}
 .die-phone { display: none; }
 
+#trade-toggle { display: none; }
+
 @media (hover: none) and (pointer: coarse) {
   .die-phone { display: inline; }
   .die-desktop { display: none; }
@@ -60,18 +62,45 @@ main .account-button, #multi-dialog .account-button{width:36px;height:36px;paddi
     padding: 4px 5px;
   }
 
-  .holdings :is(.stock, .online-shares) {
-    display: grid;
+  .game-info .holdings,
+  .trade-divider,
+  #trade-toggle[aria-expanded="false"] + .trade-layout,
+  .game-info:has(#trade-toggle[aria-expanded="false"]) + .game-divider {
+    display: none;
+  }
+
+  #trade-toggle {
+    display: flex;
     align-items: center;
-    padding-block: 0;
+    justify-content: space-between;
+    width: 100%;
+    min-height: 32px;
+    margin-bottom: 4px;
+    padding: 2px 6px;
+    border: 0;
+    border-block-start: 1px solid #393939;
+    border-radius: 0;
+    color: #aaa;
+    font-size: 13px;
   }
 
-  .holdings .stock {
-    height: calc((1.36em + 12px) * .8);
+  #trade-toggle [aria-hidden] {
+    font-size: 16px;
   }
 
-  .holdings .online-shares {
-    height: calc((1.36em + 16px) * .8);
+  .board {
+    --board-shares-height: 22px;
+    --board-shares-inset: 2px;
+  }
+
+  .board .board-shares {
+    display: grid;
+  }
+
+  .board-shares .online-shares {
+    padding: 1px;
+    font-size: clamp(9px, 2.3vw, 13px);
+    white-space: nowrap;
   }
 
   .dice-area,
@@ -141,7 +170,7 @@ main .account-button, #multi-dialog .account-button{width:36px;height:36px;paddi
   border-radius: 50%;
   background: #111;
 }
-</style><link rel="stylesheet" href="./trade-layout.css"><link rel="stylesheet" href="./desktop-game.css"><link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icon.svg"><meta name="apple-mobile-web-app-capable" content="yes"></head><body><main><div class="desktop-game-tools"><button id="chat-toggle" type="button" aria-expanded="false" aria-controls="room-chat" hidden>Chat</button></div><div class="game-layout"><div class="game-content"><div class="game-info"><div id="multi-bar" hidden><div id="multi-players"></div><div id="multi-status" aria-live="polite"></div></div><header><div><label>Net worth</label><strong id="worth"></strong></div><div><label for="cash">Cash ($)</label><input id="cash" readonly aria-readonly="true"></div></header><div id="holdings" class="holdings"></div><hr><div class="trade-layout"><nav class="tabs" id="tabs"></nav><section id="panel"></section></div></div><hr class="game-divider"><div class="game-board"><div class="dice-area"><div class="dice-center"><div class="die" id="die-stock" role="img" aria-label="Stock die"><span class="die-desktop" aria-hidden="true">–</span><span class="die-phone" aria-hidden="true">–</span></div><div class="die" id="die-action" role="img" aria-label="Action die"><span class="die-desktop" aria-hidden="true">–</span><span class="die-phone" aria-hidden="true">–</span></div><div class="die" id="die-amount">–</div></div><button id="roll">Roll</button></div><div id="board" class="board"></div></div></div>
+</style><link rel="stylesheet" href="./trade-layout.css"><link rel="stylesheet" href="./desktop-game.css"><link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icon.svg"><meta name="apple-mobile-web-app-capable" content="yes"></head><body><main><div class="desktop-game-tools"><button id="chat-toggle" type="button" aria-expanded="false" aria-controls="room-chat" hidden>Chat</button></div><div class="game-layout"><div class="game-content"><div class="game-info"><div id="multi-bar" hidden><div id="multi-players"></div><div id="multi-status" aria-live="polite"></div></div><header><div><label>Net worth</label><strong id="worth"></strong></div><div><label for="cash">Cash ($)</label><input id="cash" readonly aria-readonly="true"></div></header><div id="holdings" class="holdings"></div><hr class="trade-divider"><button id="trade-toggle" type="button" aria-controls="trade-controls" aria-expanded="true">Trading <span aria-hidden="true">▴</span></button><div id="trade-controls" class="trade-layout"><nav class="tabs" id="tabs"></nav><section id="panel"></section></div></div><hr class="game-divider"><div class="game-board"><div class="dice-area"><div class="dice-center"><div class="die" id="die-stock" role="img" aria-label="Stock die"><span class="die-desktop" aria-hidden="true">–</span><span class="die-phone" aria-hidden="true">–</span></div><div class="die" id="die-action" role="img" aria-label="Action die"><span class="die-desktop" aria-hidden="true">–</span><span class="die-phone" aria-hidden="true">–</span></div><div class="die" id="die-amount">–</div></div><button id="roll">Roll</button></div><div id="board" class="board"></div></div></div>
 <aside id="room-chat" aria-labelledby="chat-heading" hidden>
   <h2 id="chat-heading">Game chat</h2>
   <div id="chat-messages" role="log" aria-label="Game messages" tabindex="0"></div>
@@ -167,6 +196,12 @@ if(mode==='trade'){
   h+=step('Cash to use',money(a.used),'e',extra===0||!a.valid,!a.valid||a.count>=a.max,'Max',false,tradeButton);
 }} updateTradeControls($('panel'),h,update);if(multiplayer&&!window.multiCanTrade?.()){const e=document.querySelector('[data-act="execute"]');if(e)e.disabled=true}}function refresh(){holdings();header();panel();drawBoard();showDice(g.dice)}$('cash').addEventListener('input',e=>{g.c=round(positive(e.target.value));extra=0;header();panel()});$('holdings').addEventListener('input',e=>{let x=e.target;if(x.dataset.s!==undefined){g.s[+x.dataset.s]=Math.floor(positive(x.value));if(+x.dataset.s===f&&mode!=='buy')q=g.s[f]}else if(x.dataset.p!==undefined){g.p[+x.dataset.p]=positive(x.value)}else return;extra=0;header();panel()});enableTradeAmountEntry($('panel'),'#qty');
 enableTradeRepeat($('panel'));
+const tradeToggle = $('trade-toggle');
+tradeToggle.addEventListener('click', () => {
+  const expanded = tradeToggle.getAttribute('aria-expanded') !== 'true';
+  tradeToggle.setAttribute('aria-expanded', String(expanded));
+  tradeToggle.querySelector('span').textContent = expanded ? '▴' : '▾';
+});
 $('panel').addEventListener('input',e=>{
   if(e.target.id!=='qty')return;
   q=positive(e.target.value);

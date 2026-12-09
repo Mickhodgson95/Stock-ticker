@@ -11,6 +11,17 @@
   display: none;
 }
 
+.board-shares {
+  align-items: center;
+  height: var(--board-shares-height);
+  padding: 0 var(--board-shares-inset, 4px) 3px;
+}
+
+.board-shares .online-shares {
+  background: #1c1c1c;
+  color: #eee;
+}
+
 @media (hover: hover) and (pointer: fine) {
   main .bottom-nav {
     margin-top: auto;
@@ -40,15 +51,10 @@
 
   .board-shares {
     display: grid;
-    align-items: center;
-    height: var(--board-shares-height);
-    padding: 0 4px 3px;
   }
 
   .board-shares .online-shares {
     padding: 3px 2px;
-    background: #1c1c1c;
-    color: #eee;
   }
 }
 
