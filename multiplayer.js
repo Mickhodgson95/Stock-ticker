@@ -90,7 +90,13 @@ window.restartOnlineGame=()=>{
 el('start-game').onclick=()=>act(()=>mutate(s=>{if(s.status!=='lobby'||room.host!==uid)return;const order=Object.keys(room.members).sort((a,b)=>room.members[a].joined-room.members[b].joined||a.localeCompare(b));if(order.length<2)return;return initialState(s,order)}));
 el('room-copy').onclick=async()=>{const url=location.origin+location.pathname+'?multi=join&code='+code;try{await navigator.clipboard.writeText(url);el('room-copy').textContent='Copied!'}catch{prompt('Copy invitation link',url)}};
 el('room-share').onclick=async()=>{const url=location.origin+location.pathname+'?multi=join&code='+code;try{if(navigator.share)await navigator.share({title:'Stock Ticker game',text:'Join my game: '+code,url});else el('room-copy').click()}catch{}};
-window.multiTrade=()=>{if(!canTrade())return;const m=mode,from=f,to=t,qty=q,x=extra;if(!calc().valid)return;act(async()=>{await mutate(s=>{if(!(opening(s)&&m==='buy'&&s.players[uid])&&(s.turn!==uid||s.phase!=='roll'))return;const p=s.players[uid],sale=m==='buy'?0:qty*s.prices[from]/100,unit=s.prices[to]*10;if(!Number.isSafeInteger(qty)||qty<=0||qty%1000||m!=='buy'&&qty>p.shares[from]||m==='trade'&&from===to)return;const low=Math.floor(sale/unit),max=Math.floor((sale+p.cash)/unit),n=m==='trade'?low+Math.min(x,max-low):m==='buy'?qty/1000:0,balance=round(p.cash+sale-n*unit);if(balance<0||m==='trade'&&n<=0)return;if(m!=='buy'){
+window.multiTrade=()=>{if(!canTrade())return;const m=mode,from=f,to=t,qty=q,x=extra;if(!calc().valid)return;act(async()=>{await mutate(s=>{if(!(opening(s)&&m==='buy'&&s.players[uid])&&(s.turn!==uid||s.phase!=='roll'))return;const p=s.players[uid],sale=m==='buy'?0:qty*s.prices[from]/100,unit=m==='sell'?0:s.prices[to]*10;if(!Number.isSafeInteger(qty)||qty<=0||qty%1000||m!=='buy'&&qty>p.shares[from]||m==='trade'&&from===to)return;let n=m==='buy'?qty/1000:0;
+if(m==='trade'){
+  const low=Math.floor(sale/unit),max=Math.floor((sale+p.cash)/unit);
+  n=low+Math.min(x,max-low);
+}
+const balance=round(p.cash+sale-n*unit);
+if(!Number.isFinite(balance)||balance<0||m==='trade'&&n<=0)return;if(m!=='buy'){
   p.shares[from]-=qty;
   if(!p.shares[from]&&p.lastBuy)delete p.lastBuy[from];
 }if(m!=='sell'){
