@@ -28,8 +28,14 @@
     font-size: clamp(14.45px, 2.975vw, 22.1px);
   }
 
-  .board {
+  .game-content {
+    --desktop-board-head: 27px;
     --board-shares-height: 34px;
+    --desktop-board-row: clamp(13px, calc((100dvh - 178px - var(--board-shares-height)) / 41), 18px);
+    /* Center of row 100, measured from the top of the board. */
+    --dividend-center: calc(1px + var(--desktop-board-head) + var(--board-shares-height) + 20.5 * var(--desktop-board-row));
+    /* The desktop dice row has 8px top padding and 62px dice. */
+    --info-min-height: calc(var(--dividend-center) - 39px);
   }
 
   .board-shares {
@@ -162,6 +168,7 @@
     grid-area: 1 / 1;
     display: block;
     min-width: 0;
+    min-height: var(--info-min-height);
   }
 
   .game-layout:has(#room-chat[hidden]) .dice-area {
@@ -170,7 +177,8 @@
 
   .game-layout:has(#room-chat[hidden]) .board {
     grid-area: 1 / 2 / span 2;
-    --row: clamp(13px, calc((100dvh - 178px - var(--board-shares-height)) / 41), 18px);
+    --head: var(--desktop-board-head);
+    --row: var(--desktop-board-row);
   }
 
   .game-layout:has(#room-chat[hidden]) .game-divider {
@@ -199,6 +207,7 @@
     grid-area: 1 / 1;
     display: block;
     min-width: 0;
+    min-height: var(--info-min-height);
   }
 
   .game-layout:has(#room-chat:not([hidden])) .dice-area {
@@ -207,7 +216,8 @@
 
   .game-layout:has(#room-chat:not([hidden])) .board {
     grid-area: 1 / 2 / span 2;
-    --row: clamp(13px, calc((100dvh - 178px - var(--board-shares-height)) / 41), 18px);
+    --head: var(--desktop-board-head);
+    --row: var(--desktop-board-row);
   }
 
   .game-layout:has(#room-chat:not([hidden])) .game-divider {
